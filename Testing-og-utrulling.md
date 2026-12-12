@@ -1,61 +1,63 @@
-# Testing og utrulling
+# Tester og publisering
 
-## Tester lokalt
+## Kjør testene lokalt
 
-Kjør alt fra repoets rotmappe:
+Kjør alle testene fra hovedmappen:
 
-~~~bash
+```bash
 npm test
-~~~
+```
 
-Kjør bare én del:
+Kjør bare server- eller klienttestene:
 
-~~~bash
+```bash
 npm test --prefix server
 npm test --prefix client
-~~~
+```
 
-Klientens lint-sjekk:
+Sjekk klientkoden:
 
-~~~bash
+```bash
 npm run lint --prefix client
-~~~
+```
 
-Servertestene bruker en midlertidig MongoDB-instans. Første kjøring kan derfor bruke litt ekstra tid på å hente testdatabasen.
+Servertestene starter en midlertidig MongoDB. Første gang kan det ta litt lengre tid fordi testdatabasen må lastes ned.
 
-## Kontroller før du sender en endring
+## Før du sender inn endringen
 
-- Kjør relevante tester og lint.
-- Kontroller at arrangementer, innlogging, påmelding og mobilvisning fungerer for endringen.
+- Kjør testene og kontrollene som gjelder for endringen.
+- Sjekk at funksjonene du har endret virker på mobil og PC.
 - Ikke legg inn miljøfiler, nøkler eller ekte brukerdata.
-- Oppdater README eller dokumentasjon hvis oppførselen eller oppsettet endres.
+- Oppdater README eller annen dokumentasjon hvis oppførsel eller oppsett er endret.
 
-## Kontinuerlig integrasjon
+## Automatiske sjekker
 
-GitHub Actions kjører CI for endringer. Repoet har også CodeQL-sjekk for sikkerhet og Dependabot for avhengigheter.
+GitHub Actions tester endringene. CodeQL ser etter sikkerhetsfeil. Dependabot foreslår oppdateringer av pakkene appen bruker.
 
-- [CI-workflow](https://github.com/Khhashi/eventhub/actions/workflows/ci.yml)
-- [CodeQL-workflow](https://github.com/Khhashi/eventhub/actions/workflows/codeql.yml)
-- [GitHub Actions](https://github.com/Khhashi/eventhub/actions)
+- [CI-sjekker](https://github.com/Khhashi/eventhub/actions/workflows/ci.yml)
+- [CodeQL-sjekker](https://github.com/Khhashi/eventhub/actions/workflows/codeql.yml)
+- [Alle GitHub Actions](https://github.com/Khhashi/eventhub/actions)
 
 ## Bygg appen
 
-Fra repoets rotmappe:
+Kjør fra hovedmappen:
 
-~~~bash
+```bash
 npm run build
 npm start
-~~~
+```
 
-Byggesteget lager klientens produksjonsversjon. Serveren håndterer deretter API-et og leverer klientfilene.
+Bygget lager filene som skal brukes i produksjon. Serveren håndterer API-et og viser nettsiden.
 
-## Produksjonsdrift
+## Publiser appen
 
-Live-demoen kjører på Render: [eventmeeting-f3eu.onrender.com/events](https://eventmeeting-f3eu.onrender.com/events). Ved utrulling må tjenesten ha en tilgjengelig MongoDB-database og miljøvariabler for database, JWT, frontendadresse og Google OAuth. Bruk produksjonens egne verdier; ikke kopier lokale hemmeligheter inn i dokumentasjon eller Git.
+Live-demoen kjører på [Render](https://eventmeeting-f3eu.onrender.com/events). Appen trenger en MongoDB-database og miljøvariabler for database, JWT, nettsideadresse og Google OAuth.
 
-Etter utrulling kan du kontrollere at tjenesten svarer på /health og prøve innlogging, arrangementsoversikt, kart og påmelding i nettleseren.
+Bruk egne verdier for produksjon. Ikke kopier lokale nøkler til Git eller dokumentasjonen.
 
-## Lenker
+Etter publisering, åpne `/health` for å sjekke at serveren svarer. Prøv også innlogging, arrangementslisten, kartet og påmelding.
+
+## Les mer
 
 - [[Oppsett lokalt]]
 - [[API og sanntid]]
