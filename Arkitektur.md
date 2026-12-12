@@ -1,8 +1,8 @@
-# Arkitektur
+# Hvordan Møteplass er bygget
 
-Møteplass er en fullstack-app. Express serverer både API-et og den bygde React-appen, mens MongoDB lagrer brukere, arrangementer og påmeldinger.
+Møteplass har en nettside, en server og en database. Serveren bruker Express. Den viser nettsiden og tar imot data fra appen. MongoDB lagrer brukere, arrangementer og påmeldinger.
 
-## Oversikt
+## Slik henger delene sammen
 
 ~~~mermaid
 flowchart LR
@@ -13,41 +13,46 @@ flowchart LR
     Browser -->|adresser og kart| Places[Kartverket / OpenStreetMap]
 ~~~
 
-I lokal utvikling kjører Vite på port 5173 og API-et på port 3000. I produksjon serveres bygget fra Express.
+Når du utvikler lokalt, kjører Vite på port 5173 og API-et på port 3000. I produksjon leverer Express den ferdige nettsiden.
 
-## Backend
+## Serveren
 
-Forespørslene går gjennom routes, middleware og controllers før data leses eller lagres via Mongoose-modellene.
+En forespørsel går fra en adresse (route), gjennom kontroller og sjekker, før serveren leser eller lagrer data med Mongoose.
 
-| Del | Ansvar |
+| Del | Hva den gjør |
 |---|---|
-| Routes | Kobler URL og HTTP-metode til middleware og controller |
-| Middleware | Innlogging, rolle- og ID-sjekk, sikkerhetsheadere, validering og feilhåndtering |
-| Controllers | Regler for arrangementer, påmelding, eierskap og svar til klienten |
-| Models | Mongoose-skjemaer for brukere og arrangementer |
-| Socket.IO | Verifiserer innlogging og sender endringer til tilkoblede klienter |
+| Routes | Kobler en adresse og en HTTP-handling til riktig kode |
+| Middleware | Sjekker innlogging, rolle, ID og data. Setter også sikkerhetsregler og håndterer feil. |
+| Controllers | Håndterer arrangementer, påmeldinger, eierskap og svar til nettsiden |
+| Models | Beskriver brukere og arrangementer i MongoDB |
+| Socket.IO | Sjekker innlogging og sender endringer til dem som bruker appen |
 
-## Frontend
+## Nettsiden
 
-React-sidene bruker gjenbrukbare komponenter og samler API-kall i klientens API-moduler. Socket.IO-klienten følger endringer i arrangementer. Kart og adresseforslag leveres av Leaflet/OpenStreetMap og Kartverket/Geonorge.
+React viser sidene og bruker deler som kan gjenbrukes. API-kall ligger samlet i egne filer. Socket.IO viser nye arrangementer og påmeldinger uten at siden må lastes på nytt. Leaflet og OpenStreetMap viser kartet. Kartverket og Geonorge foreslår norske adresser.
 
 ## Data og tilgang
 
-Et arrangement har én arrangør (createdBy) og en liste med påmeldte (attendees). Alle kan lese arrangementer. Opprettelse krever rollen organizer eller admin. Bare arrangøren eller en administrator kan redigere og slette. Påmelding og avmelding krever innlogging.
+Hvert arrangement har én arrangør (createdBy) og en liste med påmeldte (attendees).
 
-Når kapasitet er satt, gir systemet plass til de første påmeldte og lar resten stå på venteliste. Når en plass blir ledig, flyttes neste deltaker opp.
+- Alle kan se arrangementer.
+- Bare en innlogget arrangør eller admin kan lage arrangementer.
+- Bare arrangøren eller en admin kan endre eller slette arrangementet.
+- Du må være logget inn for å melde deg på eller av.
+
+Hvis et arrangement har et maks antall plasser, får de første påmeldte plass. Resten står på venteliste. Når noen melder seg av, får neste person plass.
 
 ## Innlogging og sikkerhet
 
-- Google OAuth og e-post/passord støttes.
-- Passord hashes før lagring. JWT brukes for innloggede forespørsler og lagres i httpOnly-cookie i nettleseren.
-- Serveren validerer data og bilder, begrenser forespørsler og setter sikkerhetsheadere.
-- Bruker- og arrangementsdata autoriseres på serveren; skjuling av knapper i klienten er ikke nok.
-- Hemmeligheter ligger i miljøvariabler, ikke i repoet.
+- Du kan logge inn med Google eller e-post og passord.
+- Passord lagres som en sikker hash. Innloggingstokenet lagres i en httpOnly-cookie som JavaScript ikke kan lese.
+- Serveren sjekker data og bilder, begrenser forespørsler og setter sikkerhetsregler for nettleseren.
+- Serveren sjekker alltid hvem som har tilgang. Det holder ikke å skjule en knapp på nettsiden.
+- Hemmeligheter lagres som miljøvariabler, ikke i Git-repoet.
 
-## Les videre
+## Les mer
 
-- [Detaljert arkitektur og diagrammer i repoet](https://github.com/Khhashi/eventhub/blob/main/docs/ARCHITECTURE.md)
+- [Detaljert arkitektur og diagrammer](https://github.com/Khhashi/eventhub/blob/main/docs/ARCHITECTURE.md)
 - [[API og sanntid]]
 - [[Oppsett lokalt]]
 - [[Home]]
